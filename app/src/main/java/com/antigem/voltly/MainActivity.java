@@ -32,7 +32,7 @@ import android.widget.TextView;
 
 import java.util.Locale;
 
-/** Single-activity shell: edge-to-edge layout, six tabs, live battery receiver and sheets. */
+/** Single-activity shell: edge-to-edge layout, four tabs, live battery receiver and sheets. */
 public class MainActivity extends Activity {
     private static final int REQ_NOTIF = 4101;
     private static final String[] TAB_LABELS = {"Home", "Trends", "Apps", "Settings"};
@@ -274,7 +274,7 @@ public class MainActivity extends Activity {
     }
 
     private void styleNav() {
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < navItems.length; i++) {
             boolean selected = i == currentTab;
             navIcons[i].setColorFilter(selected ? pal.accentText : pal.muted);
             navLabels[i].setTextColor(selected ? pal.accentText : pal.muted);
