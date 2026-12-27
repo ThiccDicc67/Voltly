@@ -28,10 +28,14 @@ public final class BatteryReader {
             // Extremely rare, but never let the UI crash if the sticky broadcast is missing.
             return new BatterySnapshot(System.currentTimeMillis(), 0, 100,
                     BatteryManager.BATTERY_STATUS_UNKNOWN, BatteryManager.BATTERY_HEALTH_UNKNOWN,
-                    0, -1, Float.NaN, "—", true,
-                    UNSET, UNSET, UNSET, UNSET, UNSET, -1, -1);
+                    0, -1, 1, Float.NaN, "—", true,
+                    UNSET, UNSET, UNSET, UNSET, UNSET, -1, 0, -1);
         }
         return fromIntent(sticky, bm, System.currentTimeMillis());
+    }
+
+    public static BatterySnapshot fromIntent(Context context, Intent intent, BatteryManager bm, long now) {
+        return fromIntent(intent, bm, now);
     }
 
     public static BatterySnapshot fromIntent(Intent intent, BatteryManager bm, long now) {
@@ -60,8 +64,9 @@ public final class BatteryReader {
             }
         }
 
-        BatterySnapshot s = new BatterySnapshot(now, level, scale, status, health, plugged, voltage, tempC,
-                tech, present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles, remaining);
+        BatterySnapshot s = new BatterySnapshot(now, level, scale, status, health, plugged, voltage, DeviceProfile.seriesCells(), tempC,
+                tech, present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles,
+                DeviceProfile.designCapacityMah(), remaining);
 
         // Fall back to a sensor-based estimate when the platform has no ETA for us.
         if (remaining <= 0 && s.hasCurrent() && s.hasChargeCounter()) {
@@ -77,8 +82,9 @@ public final class BatteryReader {
         }
         if (s.isFull()) remaining = 0;
         if (remaining != s.remainingMs) {
-            return new BatterySnapshot(now, level, scale, status, health, plugged, voltage, tempC, tech,
-                    present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles, remaining);
+            return new BatterySnapshot(now, level, scale, status, health, plugged, voltage, DeviceProfile.seriesCells(), tempC, tech,
+                    present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles,
+                    DeviceProfile.designCapacityMah(), remaining);
         }
         return s;
     }
