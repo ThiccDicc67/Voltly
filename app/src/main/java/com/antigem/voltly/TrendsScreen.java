@@ -203,19 +203,14 @@ public class TrendsScreen extends Screen {
         chartCard.addView(legend, leglp);
         dataWrap.addView(chartCard);
 
-        // Drain summaries: two readable cards per row; the combined metric spans the full width.
-        LinearLayout statRow1 = Ui.row(a);
-        statDrain = addStat(statRow1, "Screen-on drain", R.drawable.ic_trends, p.accentText);
-        statSessions = addStat(statRow1, "Screen-off drain", R.drawable.ic_bolt, p.arcEnd);
-        LinearLayout.LayoutParams s1lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        s1lp.topMargin = Ui.dp(a, 12);
-        dataWrap.addView(statRow1, s1lp);
-
-        LinearLayout statRow2 = Ui.row(a);
-        statChargeTime = addStat(statRow2, "Combined drain", R.drawable.ic_clock, p.info);
-        LinearLayout.LayoutParams s2lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        s2lp.topMargin = Ui.dp(a, 10);
-        dataWrap.addView(statRow2, s2lp);
+        // Compact, card-free drain rows with values aligned on the right.
+        LinearLayout statRows = Ui.col(a);
+        statDrain = addStat(statRows, "Avg screen-on drain", R.drawable.ic_trends, p.accentText);
+        statSessions = addStat(statRows, "Avg screen-off drain", R.drawable.ic_bolt, p.arcEnd);
+        statChargeTime = addStat(statRows, "Combined drain", R.drawable.ic_clock, p.info);
+        LinearLayout.LayoutParams statsLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        statsLp.topMargin = Ui.dp(a, 10);
+        dataWrap.addView(statRows, statsLp);
 
         TextView foot = Ui.tv(a, "History is stored only on this device and kept for 30 days.", 11.5f, 500, p.faint);
         foot.setGravity(Gravity.CENTER);
@@ -226,27 +221,31 @@ public class TrendsScreen extends Screen {
 
     private StatCard addStat(LinearLayout parent, String label, int iconRes, int color) {
         StatCard sc = new StatCard();
-        sc.card = Ui.col(a);
-        sc.card.setBackground(Ui.cardBg(p, a, 22));
-        sc.card.setPadding(Ui.dp(a, 15), Ui.dp(a, 15), Ui.dp(a, 15), Ui.dp(a, 15));
-        LinearLayout top = Ui.row(a);
-        top.addView(Ui.tv(a, label, 11.5f, 600, p.muted), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        FrameLayout badge = Ui.badge(a, iconRes, color, 28, 15);
-        top.addView(badge, new LinearLayout.LayoutParams(Ui.dp(a, 28), Ui.dp(a, 28)));
-        sc.card.addView(top);
-        sc.value = Ui.tv(a, "—", 23f, 800, p.text);
-        sc.value.setLetterSpacing(-0.02f);
-        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        vlp.topMargin = Ui.dp(a, 10);
-        sc.card.addView(sc.value, vlp);
+        sc.card = Ui.row(a);
+        sc.card.setGravity(Gravity.CENTER_VERTICAL);
+        sc.card.setPadding(Ui.dp(a, 4), Ui.dp(a, 12), Ui.dp(a, 4), Ui.dp(a, 12));
+
+        FrameLayout badge = Ui.badge(a, iconRes, color, 26, 14);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Ui.dp(a, 30), Ui.dp(a, 30));
+        blp.rightMargin = Ui.dp(a, 11);
+        sc.card.addView(badge, blp);
+
+        LinearLayout labels = Ui.col(a);
+        labels.addView(Ui.tv(a, label, 13f, 600, p.text));
         sc.sub = Ui.tv(a, "", 10.5f, 500, p.faint);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        slp.topMargin = Ui.dp(a, 5);
-        sc.card.addView(sc.sub, slp);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.leftMargin = Ui.dp(a, 6);
-        lp.rightMargin = Ui.dp(a, 6);
-        parent.addView(sc.card, lp);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = Ui.dp(a, 2);
+        labels.addView(sc.sub, subLp);
+        sc.card.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        sc.value = Ui.tv(a, "—", 17f, 800, p.text);
+        sc.value.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        sc.value.setSingleLine(true);
+        sc.card.addView(sc.value, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        parent.addView(sc.card, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        View divider = new View(a);
+        divider.setBackgroundColor(p.stroke);
+        parent.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 1)));
         return sc;
     }
 
