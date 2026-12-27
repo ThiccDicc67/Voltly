@@ -274,7 +274,7 @@ public class MainActivity extends Activity {
     }
 
     private void styleNav() {
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 5; i++) {
             boolean selected = i == currentTab;
             navIcons[i].setColorFilter(selected ? pal.accentText : pal.muted);
             navLabels[i].setTextColor(selected ? pal.accentText : pal.muted);
@@ -358,8 +358,8 @@ public class MainActivity extends Activity {
 
     public void onHistoryCleared() {
         if (screens[1] instanceof TrendsScreen) ((TrendsScreen) screens[1]).invalidateData();
-        if (screens[4] instanceof HealthScreen) ((HealthScreen) screens[4]).invalidateData();
-        if (screens[3] instanceof HistoryScreen) ((HistoryScreen) screens[3]).reload();
+        if (screens[3] instanceof HealthScreen) ((HealthScreen) screens[3]).invalidateData();
+        if (screens[2] instanceof AppsScreen) ((AppsScreen) screens[2]).reloadHistory();
         refreshAll();
     }
 
