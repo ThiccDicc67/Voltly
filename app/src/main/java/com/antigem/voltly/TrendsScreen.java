@@ -341,60 +341,7 @@ public class TrendsScreen extends Screen {
         statChargeTime.value.setText(Float.isNaN(allRate) ? "—" : String.format(Locale.US, "%.1f%%/h", allRate));
         statChargeTime.sub.setText(allMs > 0 ? "combined weighted drain" : "overall unplugged estimate");
 
-        /* Charging-session history is shown in the dedicated History tab. */
-        if (false) {
-            int count = Math.min(3, an.sessions.size());
-            for (int i = 0; i < count; i++) {
-                HistoryMath.Session s = an.sessions.get(i);
-                LinearLayout row = Ui.row(a);
-                FrameLayout badge = Ui.badge(a, R.drawable.ic_bolt, p.accentText, 36, 19);
-                row.addView(badge, new LinearLayout.LayoutParams(Ui.dp(a, 36), Ui.dp(a, 36)));
-                LinearLayout col = Ui.col(a);
-                TextView title = Ui.tv(a, s.startLevel + "%  →  " + s.endLevel + "%", 14f, 700, p.text);
-                col.addView(title);
-                String when = (isToday(s.startTs) ? "Today, " : Ui.fmtDayTime(s.startTs) + " • ");
-                if (isToday(s.startTs)) when = "Today, " + Ui.fmtTime(s.startTs);
-                String subText = when + " • " + Ui.fmtDuration(s.durationMs() > 0 ? s.durationMs() : 1);
-                TextView subTv = Ui.tv(a, subText, 11.5f, 500, p.muted);
-                LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                stlp.topMargin = Ui.dp(a, 3);
-                col.addView(subTv, stlp);
-                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                clp.leftMargin = Ui.dp(a, 11);
-                row.addView(col, clp);
-                LinearLayout right = Ui.col(a);
-                right.setGravity(Gravity.END);
-                int gain = s.gain();
-                right.addView(Ui.tv(a, gain > 0 ? "+" + gain + "%" : "Full", 14f, 700, p.accentText));
-                TextView avg = Ui.tv(a, Float.isNaN(s.avgPower) ? "" : Ui.fmtPowerShort(s.avgPower) + " avg", 10.5f, 500, p.faint);
-                LinearLayout.LayoutParams avlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                avlp.topMargin = Ui.dp(a, 3);
-                right.addView(avg, avlp);
-                row.addView(right);
-                LinearLayout details = Ui.col(a);
-                details.setVisibility(View.GONE);
-                details.setPadding(Ui.dp(a, 47), Ui.dp(a, 9), 0, 0);
-                String duration = Ui.fmtDuration(s.durationMs());
-                details.addView(Ui.tv(a, "Start: " + Ui.fmtDayTime(s.startTs), 11.5f, 500, p.muted));
-                details.addView(Ui.tv(a, "End: " + Ui.fmtDayTime(s.endTs) + "  •  Duration: " + duration, 11.5f, 500, p.muted));
-                details.addView(Ui.tv(a, "Maximum temperature: " + (Float.isNaN(s.maxTemp) ? "—" : Ui.fmtTemp(s.maxTemp, prefs.fahrenheit())), 11.5f, 500, p.muted));
-                details.addView(Ui.tv(a, "Wattage: avg " + (Float.isNaN(s.avgPower) ? "—" : Ui.fmtPowerShort(s.avgPower)) + "  •  max " + (Float.isNaN(s.maxPower) ? "—" : Ui.fmtPowerShort(s.maxPower)), 11.5f, 500, p.muted));
-                row.setClickable(true);
-                row.setOnClickListener(v -> details.setVisibility(details.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
-                LinearLayout item = Ui.col(a);
-                item.addView(row);
-                item.addView(details);
-                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i > 0) rlp.topMargin = Ui.dp(a, 14);
-                sessionsContainer.addView(item, rlp);
-            }
-        }
-    }
 
-    private static boolean isToday(long ts) {
-        Calendar a = Calendar.getInstance(), b = Calendar.getInstance();
-        a.setTimeInMillis(ts);
-        return a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR);
     }
 
     @Override public void refresh(BatterySnapshot s) { }
