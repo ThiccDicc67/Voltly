@@ -158,6 +158,8 @@ public class AppsScreen extends Screen {
         applyState();
     }
 
+    public void reloadHistory() { if (historyScreen != null) historyScreen.reload(); }
+
     private void showSubtab(boolean history) {
         appsPanel.setVisibility(history ? View.GONE : View.VISIBLE);
         historyPanel.setVisibility(history ? View.VISIBLE : View.GONE);
