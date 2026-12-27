@@ -352,13 +352,13 @@ public class MainActivity extends Activity {
     public void onDemoHistoryChanged() {
         if (screens[1] instanceof TrendsScreen) ((TrendsScreen) screens[1]).invalidateData();
         if (screens[3] instanceof ChargeScreen) ((ChargeScreen) screens[3]).invalidateData();
+        if (screens[1] instanceof TrendsScreen) ((TrendsScreen) screens[1]).invalidateData();
         if (screens[2] instanceof AppsScreen) ((AppsScreen) screens[2]).reloadHistory();
         refreshAll();
     }
 
     public void onHistoryCleared() {
         if (screens[1] instanceof TrendsScreen) ((TrendsScreen) screens[1]).invalidateData();
-        if (screens[3] instanceof HealthScreen) ((HealthScreen) screens[3]).invalidateData();
         if (screens[2] instanceof AppsScreen) ((AppsScreen) screens[2]).reloadHistory();
         refreshAll();
     }
