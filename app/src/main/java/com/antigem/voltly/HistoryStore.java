@@ -146,6 +146,12 @@ public final class HistoryStore {
         });
     }
 
+    /** Current Apps tracking period; a qualifying charge is a rise of 10 percentage points. */
+    public long currentSessionStart(long now) {
+        List<Sample> samples = querySince(now - RETENTION_MS);
+        return SessionMath.currentSessionStart(samples, now);
+    }
+
     /** Blocking query — call from a background thread. */
     public List<Sample> querySince(long since) {
         List<Sample> out = new ArrayList<>();
