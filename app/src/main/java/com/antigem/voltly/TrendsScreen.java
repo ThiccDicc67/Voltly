@@ -34,7 +34,7 @@ public class TrendsScreen extends Screen {
     private LinearLayout demoNote, emptyState, dataWrap;
     private TextView demoBadge, periodTv, changeTv, legendRangeTv;
     private HistoryChartView chart;
-    private StatCard statDrain, statSessions, statChargeTime;
+    private StatCard statDrain, statSessions, statChargeTime, statTracked;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -203,14 +203,19 @@ public class TrendsScreen extends Screen {
         chartCard.addView(legend, leglp);
         dataWrap.addView(chartCard);
 
-        // Compact, card-free drain rows with values aligned on the right.
-        LinearLayout statRows = Ui.col(a);
-        statDrain = addStat(statRows, "Avg screen-on drain", R.drawable.ic_trends, p.accentText);
-        statSessions = addStat(statRows, "Avg screen-off drain", R.drawable.ic_bolt, p.arcEnd);
-        statChargeTime = addStat(statRows, "Combined drain", R.drawable.ic_clock, p.info);
+        // Four compact 2×2 summary cards; each card carries its own context/time.
+        LinearLayout statsGrid = Ui.col(a);
+        LinearLayout statsTop = Ui.row(a);
+        LinearLayout statsBottom = Ui.row(a);
+        statDrain = addStat(statsTop, "Screen-on drain", R.drawable.ic_trends, p.accentText);
+        statSessions = addStat(statsTop, "Screen-off drain", R.drawable.ic_bolt, p.arcEnd);
+        statChargeTime = addStat(statsBottom, "Combined drain", R.drawable.ic_clock, p.info);
+        statTracked = addStat(statsBottom, "Tracked time", R.drawable.ic_cycle, p.success);
+        statsGrid.addView(statsTop, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        statsGrid.addView(statsBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams statsLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         statsLp.topMargin = Ui.dp(a, 10);
-        dataWrap.addView(statRows, statsLp);
+        dataWrap.addView(statsGrid, statsLp);
 
         TextView foot = Ui.tv(a, "History is stored only on this device and kept for 30 days.", 11.5f, 500, p.faint);
         foot.setGravity(Gravity.CENTER);
@@ -221,31 +226,26 @@ public class TrendsScreen extends Screen {
 
     private StatCard addStat(LinearLayout parent, String label, int iconRes, int color) {
         StatCard sc = new StatCard();
-        sc.card = Ui.row(a);
-        sc.card.setGravity(Gravity.CENTER_VERTICAL);
-        sc.card.setPadding(Ui.dp(a, 4), Ui.dp(a, 12), Ui.dp(a, 4), Ui.dp(a, 12));
-
-        FrameLayout badge = Ui.badge(a, iconRes, color, 26, 14);
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Ui.dp(a, 30), Ui.dp(a, 30));
-        blp.rightMargin = Ui.dp(a, 11);
-        sc.card.addView(badge, blp);
-
-        LinearLayout labels = Ui.col(a);
-        labels.addView(Ui.tv(a, label, 13f, 600, p.text));
-        sc.sub = Ui.tv(a, "", 10.5f, 500, p.faint);
-        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        subLp.topMargin = Ui.dp(a, 2);
-        labels.addView(sc.sub, subLp);
-        sc.card.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        sc.value = Ui.tv(a, "—", 17f, 800, p.text);
-        sc.value.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        sc.value.setSingleLine(true);
-        sc.card.addView(sc.value, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        parent.addView(sc.card, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View divider = new View(a);
-        divider.setBackgroundColor(p.stroke);
-        parent.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 1)));
+        sc.card = Ui.col(a);
+        sc.card.setBackground(Ui.cardBg(p, a, 20));
+        sc.card.setPadding(Ui.dp(a, 13), Ui.dp(a, 13), Ui.dp(a, 13), Ui.dp(a, 13));
+        FrameLayout badge = Ui.badge(a, iconRes, color, 28, 15);
+        sc.card.addView(badge, new LinearLayout.LayoutParams(Ui.dp(a, 30), Ui.dp(a, 30)));
+        sc.value = Ui.tv(a, "—", 19f, 800, p.text);
+        LinearLayout.LayoutParams valueLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        valueLp.topMargin = Ui.dp(a, 10);
+        sc.card.addView(sc.value, valueLp);
+        TextView title = Ui.tv(a, label, 11.5f, 700, p.muted);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        titleLp.topMargin = Ui.dp(a, 3);
+        sc.card.addView(title, titleLp);
+        sc.sub = Ui.tv(a, "", 10f, 500, p.faint);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = Ui.dp(a, 3);
+        sc.card.addView(sc.sub, subLp);
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cardLp.setMargins(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));
+        parent.addView(sc.card, cardLp);
         return sc;
     }
 
@@ -334,11 +334,13 @@ public class TrendsScreen extends Screen {
         float offRate = offMs > 0 ? (float)(offDrop * 3600000d / offMs) : Float.NaN;
         float allRate = allMs > 0 ? (float)(allDrop * 3600000d / allMs) : an.avgDrainPerHour;
         statDrain.value.setText(Float.isNaN(onRate) ? "—" : String.format(Locale.US, "%.1f%%/h", onRate));
-        statDrain.sub.setText(onMs > 0 ? "while screen is on" : "requires Usage access");
+        statDrain.sub.setText(onMs > 0 ? AppUsageUi.fmtDur(onMs) + " screen-on" : "Usage access needed");
         statSessions.value.setText(Float.isNaN(offRate) ? "—" : String.format(Locale.US, "%.1f%%/h", offRate));
-        statSessions.sub.setText(offMs > 0 ? "while screen is off" : "requires Usage access");
+        statSessions.sub.setText(offMs > 0 ? AppUsageUi.fmtDur(offMs) + " screen-off" : "Usage access needed");
         statChargeTime.value.setText(Float.isNaN(allRate) ? "—" : String.format(Locale.US, "%.1f%%/h", allRate));
-        statChargeTime.sub.setText(allMs > 0 ? "combined weighted drain" : "overall unplugged estimate");
+        statChargeTime.sub.setText(allMs > 0 ? AppUsageUi.fmtDur(allMs) + " combined" : "unplugged estimate");
+        statTracked.value.setText(AppUsageUi.fmtDur(allMs > 0 ? allMs : onMs + offMs));
+        statTracked.sub.setText(saved.size() + " sessions in this period");
 
 
     }
