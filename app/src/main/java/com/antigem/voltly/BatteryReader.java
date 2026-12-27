@@ -39,7 +39,7 @@ public final class BatteryReader {
         int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN);
         int health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN);
         int plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
-        int voltage = resolveVoltageMv(intent);
+        int cells = DeviceProfile.seriesCells(context);\n        int voltage = resolveVoltageMv(intent, cells);
         int tempRaw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
         float tempC = tempRaw == Integer.MIN_VALUE ? Float.NaN : tempRaw / 10f;
         String tech = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY);
@@ -97,9 +97,9 @@ public final class BatteryReader {
         if (plausibleVoltage(standard)) return standard;
         // OPlus vendor extras are per-cell millivolts on the Realme GT 7T.
         int now = vendorVoltage(intent, "battery_now_voltage_type");
-        if (plausibleCellVoltage(now)) return now * DeviceProfile.seriesCells();
+        if (plausibleCellVoltage(now)) return now * cells;
         int min = vendorVoltage(intent, "battery_min_voltage_type");
-        if (plausibleCellVoltage(min)) return min * DeviceProfile.seriesCells();
+        if (plausibleCellVoltage(min)) return min * cells;
         return -1;
     }
 
