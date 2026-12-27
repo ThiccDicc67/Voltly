@@ -359,7 +359,8 @@ public class MainActivity extends Activity {
 
     public void onHistoryCleared() {
         if (screens[1] instanceof TrendsScreen) ((TrendsScreen) screens[1]).invalidateData();
-        if (screens[3] instanceof HealthScreen) ((HealthScreen) screens[3]).invalidateData();
+        if (screens[4] instanceof HealthScreen) ((HealthScreen) screens[4]).invalidateData();
+        if (screens[3] instanceof HistoryScreen) ((HistoryScreen) screens[3]).reload();
         refreshAll();
     }
 
