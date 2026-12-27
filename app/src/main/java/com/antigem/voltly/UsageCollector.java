@@ -87,7 +87,11 @@ final class UsageCollector {
      * from {@code cache}.
      */
     static Loaded load(Context ctx, int range, long end, boolean demo, Map<String, AppMeta> cache) {
-        long start = windowStart(range, end);
+        return loadWindow(ctx, windowStart(range, end), end, demo, cache);
+    }
+
+    /** Loads only the current battery tracking session, not a calendar-day range. */
+    static Loaded loadWindow(Context ctx, long start, long end, boolean demo, Map<String, AppMeta> cache) {
         Loaded out = new Loaded();
         if (demo) {
             List<UsageMath.Event> events = DemoData.usageEvents(end);
