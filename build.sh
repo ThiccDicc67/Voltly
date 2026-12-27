@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(pwd)"
 ANDROID_JAR="${ANDROID_JAR:-$ROOT/tools/android-36.jar}"
-VERSION_CODE=14
-VERSION_NAME=1.0.3
+VERSION_CODE=15
+VERSION_NAME=1.0.4
 KS="$ROOT/keystore/voltly.jks"
 KS_PASS=voltly123
 KS_ALIAS=voltly
