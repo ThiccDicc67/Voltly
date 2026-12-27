@@ -48,6 +48,7 @@ cp build/base.apk build/unaligned.apk
 (cd build/dex && zip -q -j ../unaligned.apk classes.dex)
 
 if [ ! -f "$KS" ]; then
+  mkdir -p "$(dirname "$KS")"
   echo "==> Creating demo signing key"
   keytool -genkeypair -noprompt -keystore "$KS" -storepass "$KS_PASS" -keypass "$KS_PASS" \
     -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
