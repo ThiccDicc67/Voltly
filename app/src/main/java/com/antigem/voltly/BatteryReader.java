@@ -39,7 +39,8 @@ public final class BatteryReader {
         int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN);
         int health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN);
         int plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
-        int cells = DeviceProfile.seriesCells(context);\n        int voltage = resolveVoltageMv(intent, cells);
+        int cells = DeviceProfile.seriesCells(context);
+        int voltage = resolveVoltageMv(intent, cells);
         int tempRaw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
         float tempC = tempRaw == Integer.MIN_VALUE ? Float.NaN : tempRaw / 10f;
         String tech = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY);
@@ -63,7 +64,6 @@ public final class BatteryReader {
         // Probe measurements on RMX5085 confirmed these are pack-side mA, not cell-equivalent.
         int currentUa = normalizeCurrentUa(rawCurrent);
         int avgUa = normalizeCurrentUa(rawAverage);
-        int cells = DeviceProfile.seriesCells(context);
         int designMah = DeviceProfile.designCapacityMah(context);
         BatterySnapshot s = new BatterySnapshot(now, level, scale, status, health, plugged, voltage, cells, tempC,
                 tech, present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles, designMah, remaining);
@@ -92,9 +92,13 @@ public final class BatteryReader {
         return fromIntent(null, intent, bm, now);
     }
 
-    private static int resolveVoltageMv(Intent intent) {
+    private static int resolveVoltageMv(Intent intent, int cells) {
         int standard = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1);
-        if (plausibleVoltage(standard)) return standard;
+        if (plausibleVoltage(standard)) {
+            // Android commonly reports per-cell voltage on this dual-cell pack.
+            if (cells > 1 && standard < 6000) return standard * cells;
+            return standard;
+        }
         // OPlus vendor extras are per-cell millivolts on the Realme GT 7T.
         int now = vendorVoltage(intent, "battery_now_voltage_type");
         if (plausibleCellVoltage(now)) return now * cells;
