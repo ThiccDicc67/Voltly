@@ -159,7 +159,7 @@ public final class HistoryStore {
         try {
             SQLiteDatabase db = helper.getReadableDatabase();
             c = db.query("samples", new String[]{"ts", "level", "temp", "power", "current", "status", "plugged", "voltage"},
-                    "ts >= ?", new String[]{String.valueOf(since)}, null, null, "ts ASC", "20000");
+                    "ts >= ?", new String[]{String.valueOf(since)}, null, null, "ts ASC", "50000");
             while (c.moveToNext()) {
                 Sample x = new Sample();
                 x.ts = c.getLong(0); x.level = c.getInt(1); x.tempC = c.getFloat(2); x.powerW = c.getFloat(3);
@@ -253,7 +253,7 @@ public final class HistoryStore {
     private static List<Sample> queryAllLocked(SQLiteDatabase db) {
         List<Sample> out = new ArrayList<>();
         try (Cursor c = db.query("samples", new String[]{"ts", "level", "temp", "power", "current", "status", "plugged", "voltage"},
-                null, null, null, null, "ts ASC", "30000")) {
+                null, null, null, null, "ts ASC", "50000")) {
             while (c.moveToNext()) {
                 Sample x = new Sample();
                 x.ts = c.getLong(0); x.level = c.getInt(1); x.tempC = c.getFloat(2); x.powerW = c.getFloat(3);
