@@ -123,7 +123,7 @@ public class AppsScreen extends Screen {
         header.addView(demoBadge);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hlp.bottomMargin = Ui.dp(a, 18);
-        content.addView(header, hlp);
+        appsPanel.addView(header, hlp);
 
         // Range selector
         LinearLayout seg = Ui.row(a);
@@ -147,7 +147,7 @@ public class AppsScreen extends Screen {
         rangeWrap = seg;
         LinearLayout.LayoutParams rglp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rglp.bottomMargin = Ui.dp(a, 14);
-        content.addView(rangeWrap, rglp);
+        appsPanel.addView(rangeWrap, rglp);
         styleRangeChips();
 
         buildPermissionCard();
@@ -206,7 +206,7 @@ public class AppsScreen extends Screen {
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hlp.topMargin = Ui.dp(a, 10);
         permCard.addView(hint, hlp);
-        content.addView(permCard);
+        appsPanel.addView(permCard);
     }
 
     private void buildDemoNote() {
@@ -217,7 +217,7 @@ public class AppsScreen extends Screen {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = Ui.dp(a, 14);
         demoNote.setVisibility(View.GONE);
-        content.addView(demoNote, lp);
+        appsPanel.addView(demoNote, lp);
     }
 
     private void buildLoadingCard() {
@@ -234,7 +234,7 @@ public class AppsScreen extends Screen {
         clp.leftMargin = Ui.dp(a, 12);
         row.addView(col, clp);
         loadingCard.addView(row);
-        content.addView(loadingCard);
+        appsPanel.addView(loadingCard);
     }
 
     private void buildDataArea() {
@@ -369,7 +369,7 @@ public class AppsScreen extends Screen {
         flp.topMargin = Ui.dp(a, 16);
         dataWrap.addView(foot, flp);
 
-        content.addView(dataWrap);
+        appsPanel.addView(dataWrap);
     }
 
     private TextView lastKpiSub;
