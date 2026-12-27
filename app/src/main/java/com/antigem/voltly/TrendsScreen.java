@@ -35,6 +35,9 @@ public class TrendsScreen extends Screen {
     private TextView demoBadge, periodTv, changeTv, legendRangeTv;
     private HistoryChartView chart;
     private StatCard statDrain, statSessions, statChargeTime, statTracked;
+    private HealthScreen embeddedHealth;
+    private LinearLayout chargeSection;
+    private TextView chargeSummary;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -217,6 +220,22 @@ public class TrendsScreen extends Screen {
         statsLp.topMargin = Ui.dp(a, 10);
         dataWrap.addView(statsGrid, statsLp);
 
+        // Charging section remains part of Trends; full session details live in the Charge tab.
+        chargeSection = newCard(16);
+        chargeSection.addView(Ui.tv(a, "Charging", 16f, 800, p.text));
+        chargeSummary = Ui.body(a, "Recent charging sessions appear here.", 12f, p.muted);
+        LinearLayout.LayoutParams cslp = matchWrap(6);
+        chargeSection.addView(chargeSummary, cslp);
+        dataWrap.addView(chargeSection);
+
+        // Battery Health is embedded at the bottom of Trends instead of its own nav tab.
+        embeddedHealth = new HealthScreen(a);
+        embeddedHealth.root().removeView(embeddedHealth.content);
+        TextView healthHeading = Ui.tv(a, "Battery Health", 20f, 800, p.text);
+        LinearLayout.LayoutParams hhlp = matchWrap(18);
+        dataWrap.addView(healthHeading, hhlp);
+        dataWrap.addView(embeddedHealth.content, matchWrap(8));
+
         TextView foot = Ui.tv(a, "History is stored only on this device and kept for 30 days.", 11.5f, 500, p.faint);
         foot.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -341,9 +360,15 @@ public class TrendsScreen extends Screen {
         statChargeTime.sub.setText(allMs > 0 ? AppUsageUi.fmtDur(allMs) + " combined" : "unplugged estimate");
         statTracked.value.setText(AppUsageUi.fmtDur(allMs > 0 ? allMs : onMs + offMs));
         statTracked.sub.setText(saved.size() + " sessions in this period");
-
-
+        int chargeCount = 0;
+        long chargeGain = 0;
+        for (HistoryStore.Sample sample : an.samples) { if (sample.charging()) chargeCount++; }
+        chargeSummary.setText(an.sessions.size() + " charge sessions · " + chargeCount + " charging readings · " + (Float.isNaN(an.avgChargePower) ? "—" : String.format(Locale.US, "%.1f W average", an.avgChargePower)));
+        embeddedHealth.onShow();
+        if (a.snapshot != null) embeddedHealth.refresh(a.snapshot);
     }
 
-    @Override public void refresh(BatterySnapshot s) { }
+    @Override public void refresh(BatterySnapshot s) {
+        if (embeddedHealth != null) embeddedHealth.refresh(s);
+    }
 }
