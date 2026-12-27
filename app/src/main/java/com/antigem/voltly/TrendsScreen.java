@@ -34,7 +34,7 @@ public class TrendsScreen extends Screen {
     private LinearLayout demoNote, emptyState, dataWrap, sessionsContainer;
     private TextView demoBadge, periodTv, changeTv, legendRangeTv, sessionsEmpty;
     private HistoryChartView chart;
-    private StatCard statDrain, statSessions, statChargeTime, statPeak;
+    private StatCard statDrain, statSessions, statChargeTime;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -207,18 +207,11 @@ public class TrendsScreen extends Screen {
         LinearLayout statRow1 = Ui.row(a);
         statDrain = addStat(statRow1, "Screen-on drain", R.drawable.ic_trends, p.accentText);
         statSessions = addStat(statRow1, "Screen-off drain", R.drawable.ic_bolt, p.arcEnd);
+        statChargeTime = addStat(statRow1, "Combined drain", R.drawable.ic_clock, p.info);
         LinearLayout.LayoutParams s1lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         s1lp.topMargin = Ui.dp(a, 12);
         statRow1.setLayoutParams(s1lp);
         dataWrap.addView(statRow1);
-
-        LinearLayout statRow2 = Ui.row(a);
-        statChargeTime = addStat(statRow2, "Combined drain", R.drawable.ic_clock, p.info);
-        statPeak = addStat(statRow2, "Charge sessions", R.drawable.ic_battery, p.warning);
-        LinearLayout.LayoutParams s2lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        s2lp.topMargin = Ui.dp(a, 12);
-        statRow2.setLayoutParams(s2lp);
-        dataWrap.addView(statRow2);
 
         // Sessions card
         LinearLayout sessCard = Ui.col(a);
@@ -347,10 +340,8 @@ public class TrendsScreen extends Screen {
         
         double onDrop = 0, offDrop = 0, allDrop = 0;
         long onMs = 0, offMs = 0, allMs = 0;
-        int sessionCount = 0;
         for (SessionMath.Record rec : saved) {
             if (rec.startTs < start || rec.startTs > end) continue;
-            sessionCount++;
             if (!Float.isNaN(rec.onRate) && rec.screenOnMs > 0) { onDrop += rec.onRate * rec.screenOnMs / 3600000d; onMs += rec.screenOnMs; }
             if (!Float.isNaN(rec.offRate) && rec.screenOffMs > 0) { offDrop += rec.offRate * rec.screenOffMs / 3600000d; offMs += rec.screenOffMs; }
             if (!Float.isNaN(rec.avgRate) && rec.trackedMs > 0) { allDrop += rec.avgRate * rec.trackedMs / 3600000d; allMs += rec.trackedMs; }
@@ -364,8 +355,6 @@ public class TrendsScreen extends Screen {
         statSessions.sub.setText(offMs > 0 ? "while screen is off" : "requires Usage access");
         statChargeTime.value.setText(Float.isNaN(allRate) ? "—" : String.format(Locale.US, "%.1f%%/h", allRate));
         statChargeTime.sub.setText(allMs > 0 ? "combined weighted drain" : "overall unplugged estimate");
-        statPeak.value.setText(String.valueOf(sessionCount));
-        statPeak.sub.setText("charge sessions in this period");
 
         sessionsContainer.removeAllViews();
         if (an.sessions.isEmpty()) {
