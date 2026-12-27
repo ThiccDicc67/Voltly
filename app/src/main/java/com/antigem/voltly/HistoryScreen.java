@@ -58,7 +58,7 @@ final class HistoryScreen extends Screen {
             List<SessionMath.Record> saved = store.loadSessions();
             long cutoff = System.currentTimeMillis() - HistoryStore.RETENTION_MS;
             List<SessionMath.Record> kept = new ArrayList<>();
-            for (SessionMath.Record r : saved) if (r.startTs >= cutoff) kept.add(r);
+            for (SessionMath.Record r : saved) if (r.startTs >= cutoff && !r.ongoing) kept.add(r);
             a.runOnUiThread(() -> {
                 loading = false;
                 render(kept);
