@@ -146,7 +146,7 @@ public final class HistoryStore {
         });
     }
 
-    /** Current Apps tracking period; a qualifying charge is a rise of 10 percentage points. */
+    /** Current Apps tracking period; a qualifying charge is a rise greater than 10 percentage points. */
     public long currentSessionStart(long now) {
         List<Sample> samples = querySince(now - RETENTION_MS);
         return SessionMath.currentSessionStart(samples, now);
