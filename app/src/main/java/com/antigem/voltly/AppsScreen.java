@@ -230,7 +230,7 @@ public class AppsScreen extends Screen {
         kpiOffVal = addKpi(kpis, "SCREEN OFF");
         kpiOffSub = lastKpiSub;
         addKpiDivider(kpis);
-        kpiAvgVal = addKpi(kpis, "AVERAGE");
+        kpiAvgVal = addKpi(kpis, "COMBINED");
         kpiAvgSub = lastKpiSub;
         LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         klp.topMargin = Ui.dp(a, 14);
