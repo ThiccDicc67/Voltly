@@ -189,6 +189,10 @@ public final class HistoryStore {
     private synchronized void refreshSessionsLocked() {
         SQLiteDatabase db = helper.getWritableDatabase();
         long now = System.currentTimeMillis();
+        long cutoff = now - RETENTION_MS;
+        db.delete("samples", "ts < ?", new String[]{String.valueOf(cutoff)});
+        db.delete("sessions", "start_ts < ?", new String[]{String.valueOf(cutoff)});
+        db.delete("session_apps", "start_ts < ?", new String[]{String.valueOf(cutoff)});
         List<Sample> samples = queryAllLocked(db);
         List<SessionMath.Record> derived = SessionMath.sessions(samples, now);
         boolean hasAccess = UsageCollector.hasUsageAccess(app);
