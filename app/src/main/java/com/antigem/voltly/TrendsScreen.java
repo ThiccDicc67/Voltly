@@ -31,8 +31,8 @@ public class TrendsScreen extends Screen {
     private HistoryMath.Analysis lastAnalysis;
 
     private final TextView[] chips = new TextView[3];
-    private LinearLayout demoNote, emptyState, dataWrap, sessionsContainer;
-    private TextView demoBadge, periodTv, changeTv, legendRangeTv, sessionsEmpty;
+    private LinearLayout demoNote, emptyState, dataWrap;
+    private TextView demoBadge, periodTv, changeTv, legendRangeTv;
     private HistoryChartView chart;
     private StatCard statDrain, statSessions, statChargeTime;
 
@@ -203,34 +203,19 @@ public class TrendsScreen extends Screen {
         chartCard.addView(legend, leglp);
         dataWrap.addView(chartCard);
 
-        // Aggregate stats
+        // Drain summaries: two readable cards per row; the combined metric spans the full width.
         LinearLayout statRow1 = Ui.row(a);
         statDrain = addStat(statRow1, "Screen-on drain", R.drawable.ic_trends, p.accentText);
         statSessions = addStat(statRow1, "Screen-off drain", R.drawable.ic_bolt, p.arcEnd);
-        statChargeTime = addStat(statRow1, "Combined drain", R.drawable.ic_clock, p.info);
         LinearLayout.LayoutParams s1lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         s1lp.topMargin = Ui.dp(a, 12);
-        statRow1.setLayoutParams(s1lp);
-        dataWrap.addView(statRow1);
+        dataWrap.addView(statRow1, s1lp);
 
-        // Sessions card
-        LinearLayout sessCard = Ui.col(a);
-        sessCard.setBackground(Ui.cardBg(p, a));
-        sessCard.setPadding(Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18));
-        sessCard.addView(Ui.tv(a, "Recent charge sessions", 15.5f, 700, p.text));
-        TextView sessSub = Ui.tv(a, "From plug-in to unplug", 11.5f, 500, p.muted);
-        LinearLayout.LayoutParams sslp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sslp.topMargin = Ui.dp(a, 3);
-        sessCard.addView(sessSub, sslp);
-        sessionsContainer = Ui.col(a);
-        LinearLayout.LayoutParams sclp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sclp.topMargin = Ui.dp(a, 10);
-        sessCard.addView(sessionsContainer, sclp);
-        sessionsEmpty = Ui.tv(a, "No charging sessions in this period yet.", 12.5f, 500, p.muted);
-        sessCard.addView(sessionsEmpty);
-        LinearLayout.LayoutParams sessLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sessLp.topMargin = Ui.dp(a, 14);
-        dataWrap.addView(sessCard, sessLp);
+        LinearLayout statRow2 = Ui.row(a);
+        statChargeTime = addStat(statRow2, "Combined drain", R.drawable.ic_clock, p.info);
+        LinearLayout.LayoutParams s2lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        s2lp.topMargin = Ui.dp(a, 10);
+        dataWrap.addView(statRow2, s2lp);
 
         TextView foot = Ui.tv(a, "History is stored only on this device and kept for 30 days.", 11.5f, 500, p.faint);
         foot.setGravity(Gravity.CENTER);
@@ -356,11 +341,8 @@ public class TrendsScreen extends Screen {
         statChargeTime.value.setText(Float.isNaN(allRate) ? "—" : String.format(Locale.US, "%.1f%%/h", allRate));
         statChargeTime.sub.setText(allMs > 0 ? "combined weighted drain" : "overall unplugged estimate");
 
-        sessionsContainer.removeAllViews();
-        if (an.sessions.isEmpty()) {
-            sessionsEmpty.setVisibility(View.VISIBLE);
-        } else {
-            sessionsEmpty.setVisibility(View.GONE);
+        /* Charging-session history is shown in the dedicated History tab. */
+        if (false) {
             int count = Math.min(3, an.sessions.size());
             for (int i = 0; i < count; i++) {
                 HistoryMath.Session s = an.sessions.get(i);
