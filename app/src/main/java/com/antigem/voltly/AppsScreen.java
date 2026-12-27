@@ -434,6 +434,9 @@ public class AppsScreen extends Screen {
         }
         final long now = System.currentTimeMillis();
         final int myRange = range;
+        final long sessionStart = demo
+                ? SessionMath.currentSessionStart(DemoData.generate(now), now)
+                : HistoryStore.get(a).currentSessionStart(now);
         final int token = ++loadSeq;
         loading = true;
         reqRange = myRange;
@@ -442,10 +445,10 @@ public class AppsScreen extends Screen {
         executor.execute(() -> {
             UsageCollector.Loaded loaded;
             try {
-                loaded = UsageCollector.load(a, myRange, now, demo, metaCache);
+                loaded = UsageCollector.loadWindow(a, sessionStart, now, demo, metaCache);
             } catch (Throwable t) {
                 loaded = new UsageCollector.Loaded();
-                loaded.result = UsageMath.empty(UsageCollector.windowStart(myRange, now), now);
+                loaded.result = UsageMath.empty(sessionStart, now);
             }
             final UsageCollector.Loaded out = loaded;
             main.post(() -> {
@@ -468,7 +471,8 @@ public class AppsScreen extends Screen {
         boolean effective = demo || hasAccess;
         boolean fresh = result != null && resultRange == range && resultDemo == demo;
         boolean showLoading = effective && !fresh && loading && reqRange == range && reqDemo == demo;
-        rangeWrap.setVisibility(effective ? View.VISIBLE : View.GONE);
+        // App statistics are scoped to the active charge-reset session, never calendar-day tabs.
+        rangeWrap.setVisibility(View.GONE);
         demoBadge.setVisibility(demo && effective ? View.VISIBLE : View.GONE);
         demoNote.setVisibility(demo && effective ? View.VISIBLE : View.GONE);
         permCard.setVisibility(effective ? View.GONE : View.VISIBLE);
