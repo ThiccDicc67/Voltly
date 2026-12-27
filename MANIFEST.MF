@@ -1,0 +1,134 @@
+Manifest-Version: 1.0
+
+Name: AndroidManifest.xml
+SHA-256-Digest: /1PP779Z+6WtCfUQKtCo7+CLlfhQz6x2q1ja1S0PNfw=
+
+Name: classes.dex
+SHA-256-Digest: ylVOFyvRC9ijup2pgFE9dCXopzUigbtEAIAe9v1Zvs4=
+
+Name: res/anim/sheet_in.xml
+SHA-256-Digest: DarkFWdtrpbD/s0EUH/RuQoI+HzUalT658kCCUDAfpA=
+
+Name: res/anim/sheet_out.xml
+SHA-256-Digest: vy2XvRmsl4zej1UqfnnXZTQnTB/L382h0nieFot7CZg=
+
+Name: res/drawable/ic_activity.xml
+SHA-256-Digest: NHhMTv9W5vQdYN7kbG3VOVQNHsEIt/qAgGZVjQ3WpfU=
+
+Name: res/drawable/ic_apps.xml
+SHA-256-Digest: PFW5RQSnKKIVjIJWLoY3WjcfB/P9rWitpQrke7+wA0Y=
+
+Name: res/drawable/ic_battery.xml
+SHA-256-Digest: nxS6m9th/vvYANZa/OQ3+uR/qh0T5FjIqR2AXbcUCDI=
+
+Name: res/drawable/ic_bell.xml
+SHA-256-Digest: ZDMnA+fn/oZAWrsVMenGJoL1WCOm+AFBq5yWpbR6s4A=
+
+Name: res/drawable/ic_bolt.xml
+SHA-256-Digest: CwPpqXjXv8dOF8I+kD6yH+quOdLmsBSPeL10pBc9cUc=
+
+Name: res/drawable/ic_check.xml
+SHA-256-Digest: aXRQrNYlP80QCqCX7kwEDCkSK6Wt3Gh7VOthNCIw3IM=
+
+Name: res/drawable/ic_chevron_down.xml
+SHA-256-Digest: NU341cUWhxtnV+kQpJxA0j1rHUYw8aSDWV7ny3l47us=
+
+Name: res/drawable/ic_chevron_right.xml
+SHA-256-Digest: jPG0+KRDN0J7+zJEA5iTflj6byHWT6fDXzTFfW9gZTA=
+
+Name: res/drawable/ic_clock.xml
+SHA-256-Digest: x2/4iIShIVQj4NeKzUjWOZoFVit+jv5nsKHJ+TSOaX8=
+
+Name: res/drawable/ic_close.xml
+SHA-256-Digest: WPENckzxa0OO9w1JI7SnQp9ijJMqXVk9lhzjTJ4ptgc=
+
+Name: res/drawable/ic_cycle.xml
+SHA-256-Digest: jt5H6PrNe/wGWuwjS9kxywGbAd3YMP6ZWWpmfgzyf14=
+
+Name: res/drawable/ic_heart.xml
+SHA-256-Digest: YEfTVQTLQcCG+gnlCt/FYOSbVE/YLKNMrVnIDnDm0h4=
+
+Name: res/drawable/ic_home.xml
+SHA-256-Digest: +c7UBa3Jwm3Ry87nTRt2oO4dmzkJW5r9v0YipkJPGAg=
+
+Name: res/drawable/ic_info.xml
+SHA-256-Digest: ff9IZ4gVhtY6b2ZCztG2vwvs1p6VNfjBBuGLSnAgII8=
+
+Name: res/drawable/ic_launcher_foreground.xml
+SHA-256-Digest: z8u+KAabksMT7QZhchRujFwWAA7iH462Tle3rvlh3ik=
+
+Name: res/drawable/ic_launcher_mono.xml
+SHA-256-Digest: vV7aYjq3qQiX6QlVJaweo0G7IyvX/2tXbnGA+X3aGCE=
+
+Name: res/drawable/ic_leaf.xml
+SHA-256-Digest: xT2FgZFkivYlOx/KBNO26YvwrDh+RIIZs1Uo18WEV1g=
+
+Name: res/drawable/ic_lock.xml
+SHA-256-Digest: 2JSAVyqzBB8GG0WPMNeg5gAjCs6eSpPCUjXyc5F6UHo=
+
+Name: res/drawable/ic_moon.xml
+SHA-256-Digest: 0s7EI8LOgNloIorDvuLf9bjGR/XBdHlEoMBUlK3BCGM=
+
+Name: res/drawable/ic_plug.xml
+SHA-256-Digest: vQKmJABNDuSqk6/fv8NJatwnqEHeCdhYI+7iFWXUzbA=
+
+Name: res/drawable/ic_power.xml
+SHA-256-Digest: /ehCIPyNJQzaeP9E/d67fm28jbOVbkQnd6AZSnY7DSo=
+
+Name: res/drawable/ic_refresh.xml
+SHA-256-Digest: jt5H6PrNe/wGWuwjS9kxywGbAd3YMP6ZWWpmfgzyf14=
+
+Name: res/drawable/ic_settings.xml
+SHA-256-Digest: WTvSr5DvFDNYNPxHUrb531vMjAuD+cuZuvdT8H955T0=
+
+Name: res/drawable/ic_share.xml
+SHA-256-Digest: AGC0boptipXFJOx7QbIBeSzyZ32v0rFoOvuBaSF1jcc=
+
+Name: res/drawable/ic_shield.xml
+SHA-256-Digest: 9sU8wDO4XPPBeifczuItkTS1aBG/5ra4cfY15w0CuCU=
+
+Name: res/drawable/ic_thermo.xml
+SHA-256-Digest: peB729Eu6ycVMq7IB39XHeDRR+Gqi+DEO03ksOcaWwQ=
+
+Name: res/drawable/ic_trash.xml
+SHA-256-Digest: D1ak++CUJqlCdJp2UpDvjPvDFM1FF2sXab+P+rXe7SU=
+
+Name: res/drawable/ic_trends.xml
+SHA-256-Digest: lfQ32rEDhUhVlZSqZH0SHQ7uv6WkuV8ZQ4tPOMXGcyk=
+
+Name: res/drawable/ic_warning.xml
+SHA-256-Digest: t/RmivVnsHVL5tJqlYlJpnCrRIfhMC3wbK+4whTaZJw=
+
+Name: res/drawable/widget_bg.xml
+SHA-256-Digest: alg3M4SHTRllO0ObFdNi1WoUFBnYCyS6eU6uL/xhlXs=
+
+Name: res/font/manrope_bold.ttf
+SHA-256-Digest: 6h8mQDn+0T/Tbm1vSfyuT+cAfe8Czylytcf21vE0nQY=
+
+Name: res/font/manrope_extrabold.ttf
+SHA-256-Digest: qCkbBbJzKAGr27ttBoZsV0McO5kGOEYkI+aSFRteCJU=
+
+Name: res/font/manrope_medium.ttf
+SHA-256-Digest: Q33J+SFzmmiTEo+k38KZQklRFIR1gVqaITpGRXh4xCs=
+
+Name: res/font/manrope_regular.ttf
+SHA-256-Digest: 7TNYlPjZVCY2dffkV79lc3TYt75im+TcQ675fDCa064=
+
+Name: res/font/manrope_semibold.ttf
+SHA-256-Digest: aO1L5J7H0y8HtC+SMtwByh33p3vh2bBzGqx021gjXzQ=
+
+Name: res/layout/widget_voltly.xml
+SHA-256-Digest: 6tO7YkTOG7SNUucN+MILxxNlHJBSWI11YSD8XD7mvtc=
+
+Name: res/mipmap-anydpi-v26/ic_launcher.xml
+SHA-256-Digest: QTCircpnH83bStcYmv0rp8Er7iSdSx058sztHcQs2wY=
+
+Name: res/mipmap-anydpi-v26/ic_launcher_round.xml
+SHA-256-Digest: QTCircpnH83bStcYmv0rp8Er7iSdSx058sztHcQs2wY=
+
+Name: res/xml/widget_info.xml
+SHA-256-Digest: PllB0mF2wGDeoHnFtJStURHl3f7MBt/4L+WT/UevOqI=
+
+Name: resources.arsc
+SHA-256-Digest: MLwTrC/QhOZht3otK/WWhbkk27ExvoLl7z4lS9lvaQE=
+
