@@ -29,9 +29,12 @@ public class HomeScreen extends Screen {
 
     private Metric power, current, voltage, temp;
 
-    private PowerChartView powerChart;
+    private PowerChartView powerChart, tempChart;
     private TextView chartAvg, chartPeak, chartNow;
     private final List<Float> powerSamples = new ArrayList<>();
+    private final List<Float> tempSamples = new ArrayList<>();
+    private long lastTempSampleAt = 0L;
+    private TextView tempChartAvg, tempChartPeak, tempChartNow;
     private long lastSampleAt = 0L;
 
     private TextView detailHealth, detailSource, detailTech, detailCycles;
@@ -185,6 +188,42 @@ public class HomeScreen extends Screen {
         lflp.topMargin = Ui.dp(a, 8);
         live.addView(liveFoot, lflp);
         content.addView(live);
+
+        // ---------- Live temperature chart (same chart treatment as power) ----------
+        LinearLayout tempLive = newCard(14);
+        LinearLayout tempHead = Ui.row(a);
+        LinearLayout tempTitle = Ui.col(a);
+        tempTitle.addView(Ui.tv(a, "Live temperature", 15.5f, 700, p.text));
+        TextView tempSub = Ui.tv(a, "Battery temperature over the last 2 minutes", 11.5f, 500, p.muted);
+        LinearLayout.LayoutParams tsl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tsl.topMargin = Ui.dp(a, 3);
+        tempTitle.addView(tempSub, tsl);
+        tempHead.addView(tempTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        tempHead.addView(Ui.pill(a, "● LIVE", p.success, p.successSoft));
+        tempLive.addView(tempHead);
+        tempChart = new PowerChartView(a, p);
+        LinearLayout.LayoutParams tchlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 128));
+        tchlp.topMargin = Ui.dp(a, 14);
+        tempLive.addView(tempChart, tchlp);
+        LinearLayout tempFoot = Ui.row(a);
+        TextView[] tempVals = new TextView[3];
+        String[] tempLabels = {"AVG", "PEAK", "NOW"};
+        for (int i = 0; i < 3; i++) {
+            LinearLayout col = Ui.col(a);
+            TextView val = Ui.tv(a, "—", 14.5f, 700, p.text);
+            TextView lab = Ui.tv(a, tempLabels[i], 9.5f, 700, p.faint);
+            lab.setLetterSpacing(0.12f);
+            LinearLayout.LayoutParams labLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            labLp.topMargin = Ui.dp(a, 4);
+            col.addView(val); col.addView(lab, labLp);
+            tempFoot.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            tempVals[i] = val;
+        }
+        tempChartAvg = tempVals[0]; tempChartPeak = tempVals[1]; tempChartNow = tempVals[2];
+        LinearLayout.LayoutParams tflp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tflp.topMargin = Ui.dp(a, 8);
+        tempLive.addView(tempFoot, tflp);
+        content.addView(tempLive);
 
         // ---------- Battery details ----------
         LinearLayout details = newCard(14);
@@ -418,6 +457,26 @@ public class HomeScreen extends Screen {
             chartAvg.setText(Ui.fmtPowerShort(sum / powerSamples.size()));
             chartPeak.setText(Ui.fmtPowerShort(peak));
             chartNow.setText(Ui.fmtPowerShort(powerSamples.get(powerSamples.size() - 1)));
+        }
+
+        if (s.hasTemp()) {
+            if (tempSamples.isEmpty() || s.timestamp - lastTempSampleAt >= 2500L) {
+                tempSamples.add(s.tempC);
+                if (tempSamples.size() > 60) tempSamples.remove(0);
+                lastTempSampleAt = s.timestamp;
+            }
+            if (!tempSamples.isEmpty()) tempSamples.set(tempSamples.size() - 1, s.tempC);
+        }
+        tempChart.setData(tempSamples);
+        if (tempSamples.isEmpty()) {
+            tempChartAvg.setText("—"); tempChartPeak.setText("—"); tempChartNow.setText("—");
+        } else {
+            float sum = 0f, peak = -1000f;
+            for (float v : tempSamples) { sum += v; peak = Math.max(peak, v); }
+            float avg = sum / tempSamples.size();
+            tempChartAvg.setText(Ui.fmtTemp(avg, prefs.fahrenheit()));
+            tempChartPeak.setText(Ui.fmtTemp(peak, prefs.fahrenheit()));
+            tempChartNow.setText(Ui.fmtTemp(tempSamples.get(tempSamples.size() - 1), prefs.fahrenheit()));
         }
 
         // Details
