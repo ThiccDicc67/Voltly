@@ -72,6 +72,9 @@ public class AppsScreen extends Screen {
 
     // Apps list
     private LinearLayout appsHeader, appsCard, appsContainer;
+    private LinearLayout appsPanel, historyPanel;
+    private HistoryScreen historyScreen;
+    private TextView historyTab, appsTab;
 
     public AppsScreen(MainActivity a) {
         super(a);
@@ -83,6 +86,29 @@ public class AppsScreen extends Screen {
     // ------------------------------------------------------------------
 
     private void build() {
+        // History is the left subtab; Apps remains the default view.
+        LinearLayout subTabs = Ui.row(a);
+        subTabs.setBackground(Ui.round(p.surface2, 18, a));
+        subTabs.setPadding(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));
+        historyTab = Ui.tv(a, "History", 12.5f, 700, p.muted);
+        appsTab = Ui.tv(a, "Apps", 12.5f, 700, p.onAccent);
+        for (TextView tab : new TextView[]{historyTab, appsTab}) {
+            tab.setGravity(Gravity.CENTER);
+            tab.setPadding(0, Ui.dp(a, 10), 0, Ui.dp(a, 10));
+            subTabs.addView(tab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        historyTab.setOnClickListener(v -> showSubtab(true));
+        appsTab.setOnClickListener(v -> showSubtab(false));
+        content.addView(subTabs, matchWrap(0));
+        appsPanel = Ui.col(a);
+        historyPanel = Ui.col(a);
+        content.addView(appsPanel);
+        content.addView(historyPanel);
+        historyPanel.setVisibility(View.GONE);
+        historyScreen = new HistoryScreen(a);
+        historyScreen.root().removeView(historyScreen.content);
+        historyPanel.addView(historyScreen.content);
+
         // Header
         LinearLayout header = Ui.row(a);
         LinearLayout titleCol = Ui.col(a);
@@ -130,6 +156,16 @@ public class AppsScreen extends Screen {
         buildDataArea();
 
         applyState();
+    }
+
+    private void showSubtab(boolean history) {
+        appsPanel.setVisibility(history ? View.GONE : View.VISIBLE);
+        historyPanel.setVisibility(history ? View.VISIBLE : View.GONE);
+        historyTab.setTextColor(history ? p.onAccent : p.muted);
+        historyTab.setBackground(history ? Ui.round(p.accent, 14, a) : null);
+        appsTab.setTextColor(history ? p.muted : p.onAccent);
+        appsTab.setBackground(history ? null : Ui.round(p.accent, 14, a));
+        if (history) historyScreen.onShow();
     }
 
     private void buildPermissionCard() {
