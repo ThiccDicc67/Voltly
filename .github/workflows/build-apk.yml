@@ -28,6 +28,20 @@ jobs:
         run: yes | sdkmanager --licenses || true
       - name: Add Android build tools to PATH
         run: echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+      - name: Restore editable Android resources from original APK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
+          ZIP_FILE="$(find . -maxdepth 1 -name 'Voltly_modified_source*.zip' -print -quit)"
+          test -n "$ZIP_FILE"
+          mkdir -p source
+          unzip -oq "$ZIP_FILE" -d source
+          ORIGINAL_APK="source/reference/Voltly-1.0.4-original.apk"
+          test -f "$ORIGINAL_APK"
+          apktool d -f "$ORIGINAL_APK" -o decoded
+          rm -rf app/src/main/res
+          mkdir -p app/src/main/res
+          cp -a decoded/res/. app/src/main/res/
       - name: Build APK
         run: |
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar"
