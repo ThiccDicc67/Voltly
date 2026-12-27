@@ -5,12 +5,12 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.os.Build;
+import android.os.Bundle;
 
-/** Reads live values from the sticky battery broadcast and BatteryManager properties. */
+/** Reads Android and OPlus/realme battery sensors, normalizing vendor units to pack units. */
 public final class BatteryReader {
     private static final String EXTRA_CYCLE_COUNT = "android.os.extra.CYCLE_COUNT";
     private static final int UNSET = Integer.MIN_VALUE;
-
     private BatteryReader() {}
 
     public static BatterySnapshot read(Context context) {
@@ -22,40 +22,35 @@ public final class BatteryReader {
         } catch (Exception ignored) {
             try { sticky = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); } catch (Exception ignored2) { }
         }
-        BatteryManager bm = (BatteryManager) context.getApplicationContext()
-                .getSystemService(Context.BATTERY_SERVICE);
+        BatteryManager bm = (BatteryManager) context.getApplicationContext().getSystemService(Context.BATTERY_SERVICE);
         if (sticky == null) {
-            // Extremely rare, but never let the UI crash if the sticky broadcast is missing.
             return new BatterySnapshot(System.currentTimeMillis(), 0, 100,
                     BatteryManager.BATTERY_STATUS_UNKNOWN, BatteryManager.BATTERY_HEALTH_UNKNOWN,
-                    0, -1, 1, Float.NaN, "—", true,
-                    UNSET, UNSET, UNSET, UNSET, UNSET, -1, 0, -1);
+                    0, -1, DeviceProfile.seriesCells(context), Float.NaN, "—", true,
+                    UNSET, UNSET, UNSET, UNSET, UNSET, -1,
+                    DeviceProfile.designCapacityMah(context), -1);
         }
-        return fromIntent(sticky, bm, System.currentTimeMillis());
+        return fromIntent(context, sticky, bm, System.currentTimeMillis());
     }
 
     public static BatterySnapshot fromIntent(Context context, Intent intent, BatteryManager bm, long now) {
-        return fromIntent(intent, bm, now);
-    }
-
-    public static BatterySnapshot fromIntent(Intent intent, BatteryManager bm, long now) {
         int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
         int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
         int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN);
         int health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN);
         int plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
-        int voltage = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1);
+        int voltage = resolveVoltageMv(intent);
         int tempRaw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
         float tempC = tempRaw == Integer.MIN_VALUE ? Float.NaN : tempRaw / 10f;
         String tech = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY);
         boolean present = intent.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true);
         int cycles = intent.getIntExtra(EXTRA_CYCLE_COUNT, -1);
 
-        int currentUa = UNSET, avgUa = UNSET, chargeCounter = UNSET, energyCounter = UNSET, capacity = UNSET;
+        int rawCurrent = UNSET, rawAverage = UNSET, chargeCounter = UNSET, energyCounter = UNSET, capacity = UNSET;
         long remaining = -1L;
         if (bm != null) {
-            currentUa = prop(bm, BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
-            avgUa = prop(bm, BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE);
+            rawCurrent = prop(bm, BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+            rawAverage = prop(bm, BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE);
             chargeCounter = prop(bm, BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
             energyCounter = prop(bm, BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER);
             capacity = prop(bm, BatteryManager.BATTERY_PROPERTY_CAPACITY);
@@ -64,36 +59,76 @@ public final class BatteryReader {
             }
         }
 
-        BatterySnapshot s = new BatterySnapshot(now, level, scale, status, health, plugged, voltage, DeviceProfile.seriesCells(), tempC,
-                tech, present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles,
-                DeviceProfile.designCapacityMah(), remaining);
+        // OPlus/realme exposes CURRENT_NOW in mA (despite Android's µA contract).
+        // Probe measurements on RMX5085 confirmed these are pack-side mA, not cell-equivalent.
+        int currentUa = normalizeCurrentUa(rawCurrent);
+        int avgUa = normalizeCurrentUa(rawAverage);
+        int cells = DeviceProfile.seriesCells(context);
+        int designMah = DeviceProfile.designCapacityMah(context);
+        BatterySnapshot s = new BatterySnapshot(now, level, scale, status, health, plugged, voltage, cells, tempC,
+                tech, present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles, designMah, remaining);
 
-        // Fall back to a sensor-based estimate when the platform has no ETA for us.
         if (remaining <= 0 && s.hasCurrent() && s.hasChargeCounter()) {
             int p = s.percent();
-            float fullMah = s.estimatedFullCapacityMah();
+            float fullMah = s.fullPackCapacityMah();
             if (fullMah > 0) {
-                if (s.isCharging() && p < 100) {
-                    remaining = Math.round((fullMah * (100 - p) / 100f) / s.currentMa() * 3600000f);
-                } else if (s.isDischarging() && p > 0) {
-                    remaining = Math.round((fullMah * p / 100f) / s.currentMa() * 3600000f);
+                float ma = s.currentMa();
+                if (ma > 0f) {
+                    if (s.isCharging() && p < 100) remaining = Math.round((fullMah * (100 - p) / 100f) / ma * 3600000f);
+                    else if (s.isDischarging() && p > 0) remaining = Math.round((fullMah * p / 100f) / ma * 3600000f);
                 }
             }
         }
         if (s.isFull()) remaining = 0;
         if (remaining != s.remainingMs) {
-            return new BatterySnapshot(now, level, scale, status, health, plugged, voltage, DeviceProfile.seriesCells(), tempC, tech,
-                    present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles,
-                    DeviceProfile.designCapacityMah(), remaining);
+            return new BatterySnapshot(now, level, scale, status, health, plugged, voltage, cells, tempC, tech,
+                    present, currentUa, avgUa, chargeCounter, energyCounter, capacity, cycles, designMah, remaining);
         }
         return s;
     }
 
-    private static int prop(BatteryManager bm, int property) {
+    /** Compatibility overload for callers/tests without a Context. */
+    public static BatterySnapshot fromIntent(Intent intent, BatteryManager bm, long now) {
+        return fromIntent(null, intent, bm, now);
+    }
+
+    private static int resolveVoltageMv(Intent intent) {
+        int standard = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1);
+        if (plausibleVoltage(standard)) return standard;
+        // OPlus vendor extras are per-cell millivolts on the Realme GT 7T.
+        int now = vendorVoltage(intent, "battery_now_voltage_type");
+        if (plausibleCellVoltage(now)) return now * DeviceProfile.seriesCells();
+        int min = vendorVoltage(intent, "battery_min_voltage_type");
+        if (plausibleCellVoltage(min)) return min * DeviceProfile.seriesCells();
+        return -1;
+    }
+
+    private static int vendorVoltage(Intent intent, String key) {
         try {
-            return bm.getIntProperty(property);
-        } catch (Exception e) {
-            return UNSET;
-        }
+            Bundle extras = intent.getExtras();
+            if (extras == null || !extras.containsKey(key)) return -1;
+            Object value = extras.get(key);
+            double raw = value instanceof Number ? ((Number) value).doubleValue() : Double.parseDouble(String.valueOf(value));
+            if (raw > 0 && raw < 50) raw *= 1000d; // volts -> millivolts
+            if (raw > Integer.MAX_VALUE || raw < Integer.MIN_VALUE) return -1;
+            return (int) Math.round(raw);
+        } catch (Exception ignored) { return -1; }
+    }
+
+    private static boolean plausibleVoltage(int mv) { return mv >= 2000 && mv <= 12000; }
+    private static boolean plausibleCellVoltage(int mv) { return mv >= 2000 && mv <= 6000; }
+
+    private static int normalizeCurrentUa(int raw) {
+        if (raw == UNSET || raw == 0) return raw;
+        long value = raw;
+        // RMX5085/OPlus returns pack current in mA; Android specifies µA.
+        if (DeviceProfile.isOplusFamily() || Math.abs(value) < 100000L) value *= 1000L;
+        if (Math.abs(value) > 30000000L) return UNSET; // reject implausible sensor output (>30 A)
+        return (int) value;
+    }
+
+    private static int prop(BatteryManager bm, int property) {
+        try { return bm.getIntProperty(property); }
+        catch (Exception e) { return UNSET; }
     }
 }
