@@ -35,9 +35,9 @@ import java.util.Locale;
 /** Single-activity shell: edge-to-edge layout, six tabs, live battery receiver and sheets. */
 public class MainActivity extends Activity {
     private static final int REQ_NOTIF = 4101;
-    private static final String[] TAB_LABELS = {"Home", "Trends", "Apps", "History", "Health", "Settings"};
+    private static final String[] TAB_LABELS = {"Home", "Trends", "Apps", "Health", "Settings"};
     private static final int[] TAB_ICONS = {R.drawable.ic_home, R.drawable.ic_trends, R.drawable.ic_apps,
-            R.drawable.ic_cycle, R.drawable.ic_heart, R.drawable.ic_settings};
+            R.drawable.ic_heart, R.drawable.ic_settings};
 
     public Prefs prefs;
     public Palette pal;
@@ -45,10 +45,10 @@ public class MainActivity extends Activity {
 
     private FrameLayout content;
     private LinearLayout bottomBar;
-    private final Screen[] screens = new Screen[6];
-    private final LinearLayout[] navItems = new LinearLayout[6];
-    private final ImageView[] navIcons = new ImageView[6];
-    private final TextView[] navLabels = new TextView[6];
+    private final Screen[] screens = new Screen[5];
+    private final LinearLayout[] navItems = new LinearLayout[5];
+    private final ImageView[] navIcons = new ImageView[5];
+    private final TextView[] navLabels = new TextView[5];
     private int currentTab = 0;
     private int bottomInset = 0;
     private Runnable pendingPermissionAction;
@@ -101,7 +101,7 @@ public class MainActivity extends Activity {
         selectTab(currentTab, false);
     }
 
-    private static int clampTab(int t) { return Math.max(0, Math.min(5, t)); }
+    private static int clampTab(int t) { return Math.max(0, Math.min(4, t)); }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -222,7 +222,7 @@ public class MainActivity extends Activity {
         navPill.setElevation(Ui.dp(this, 10));
         navPill.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
 
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 5; i++) {
             final int idx = i;
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
@@ -287,8 +287,7 @@ public class MainActivity extends Activity {
             case 0: return new HomeScreen(this);
             case 1: return new TrendsScreen(this);
             case 2: return new AppsScreen(this);
-            case 3: return new HistoryScreen(this);
-            case 4: return new HealthScreen(this);
+            case 3: return new HealthScreen(this);
             default: return new SettingsScreen(this);
         }
     }
@@ -352,8 +351,8 @@ public class MainActivity extends Activity {
 
     public void onDemoHistoryChanged() {
         if (screens[1] instanceof TrendsScreen) ((TrendsScreen) screens[1]).invalidateData();
-        if (screens[4] instanceof HealthScreen) ((HealthScreen) screens[4]).invalidateData();
-        if (screens[3] instanceof HistoryScreen) ((HistoryScreen) screens[3]).reload();
+        if (screens[3] instanceof HealthScreen) ((HealthScreen) screens[3]).invalidateData();
+        if (screens[2] instanceof AppsScreen) ((AppsScreen) screens[2]).reloadHistory();
         refreshAll();
     }
 
