@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -90,15 +91,15 @@ public class AppsScreen extends Screen {
         LinearLayout subTabs = Ui.row(a);
         subTabs.setBackground(Ui.round(p.surface2, 18, a));
         subTabs.setPadding(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));
-        historyTab = Ui.tv(a, "History", 12.5f, 700, p.muted);
         appsTab = Ui.tv(a, "Apps", 12.5f, 700, p.onAccent);
+        historyTab = Ui.tv(a, "History", 12.5f, 700, p.muted);
         for (TextView tab : new TextView[]{historyTab, appsTab}) {
             tab.setGravity(Gravity.CENTER);
             tab.setPadding(0, Ui.dp(a, 10), 0, Ui.dp(a, 10));
             subTabs.addView(tab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
-        historyTab.setOnClickListener(v -> showSubtab(true));
         appsTab.setOnClickListener(v -> showSubtab(false));
+        historyTab.setOnClickListener(v -> showSubtab(true));
         content.addView(subTabs, matchWrap(0));
         appsPanel = Ui.col(a);
         historyPanel = Ui.col(a);
@@ -108,6 +109,17 @@ public class AppsScreen extends Screen {
         historyScreen = new HistoryScreen(a);
         historyScreen.root().removeView(historyScreen.content);
         historyPanel.addView(historyScreen.content);
+        final float[] swipeStart = new float[2];
+        scroll.setOnTouchListener((v, ev) -> {
+            if (ev.getAction() == MotionEvent.ACTION_DOWN) { swipeStart[0] = ev.getX(); swipeStart[1] = ev.getY(); }
+            else if (ev.getAction() == MotionEvent.ACTION_UP) {
+                float dx = ev.getX() - swipeStart[0], dy = ev.getY() - swipeStart[1];
+                if (Math.abs(dx) > Ui.dp(a, 64) && Math.abs(dx) > Math.abs(dy) * 1.25f) {
+                    showSubtab(dx < 0);
+                }
+            }
+            return false;
+        });
 
         // Header
         LinearLayout header = Ui.row(a);
