@@ -73,7 +73,9 @@ public final class SessionMath {
         int chargeMaxLevel = -1;
         boolean resetPending = false;
 
+        boolean lastSampleUnplugged = true;
         for (HistoryStore.Sample s : samples) {
+            lastSampleUnplugged = unplugged(s);
             if (!unplugged(s)) {
                 // A top-up does not create a new session. Only a gain of at least
                 // ten percentage points from the start of this charging period does.
@@ -127,7 +129,9 @@ public final class SessionMath {
                 cur.endLevel = lastUnpluggedLevel;
                 cur.ongoing = false;
             } else {
-                cur.ongoing = now - lastUnpluggedTs <= ONGOING_FRESH_MS;
+                // A short top-up is still part of the current tracking session, even
+                // while the phone remains plugged in.
+                cur.ongoing = !lastSampleUnplugged || now - lastUnpluggedTs <= ONGOING_FRESH_MS;
             }
             finish(out, cur, powerSum, powerCount);
         }
