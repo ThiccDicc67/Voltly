@@ -40,7 +40,8 @@ public class AppsScreen extends Screen {
             "excluded, and usage data never leaves this device.";
 
     private int range = UsageCollector.RANGE_24H;
-    private int sortMode = 0; // 0 = battery used, 1 = screen time
+    private int sortMode = 0; // 0 = amount drained, 1 = drain speed, 2 = launches
+    private boolean sortAscending = false;
 
     private int loadSeq = 0;
     private boolean loading = false;
@@ -63,7 +64,8 @@ public class AppsScreen extends Screen {
     private TextView demoBadge, updatedTv, sortHeadingTv;
     private LinearLayout rangeWrap, permCard, demoNote, loadingCard, dataWrap, emptyCard;
     private final TextView[] rangeChips = new TextView[3];
-    private final TextView[] sortChips = new TextView[2];
+    private final TextView[] sortChips = new TextView[3];
+    private TextView sortDirection;
 
     // Summary KPIs
     private TextView kpiOnVal, kpiOnSub, kpiOffVal, kpiOffSub, kpiAvgVal, kpiAvgSub, summaryNote;
@@ -249,12 +251,12 @@ public class AppsScreen extends Screen {
         LinearLayout sortWrap = Ui.row(a);
         sortWrap.setBackground(Ui.round(p.surface2, 100, a));
         sortWrap.setPadding(Ui.dp(a, 3), Ui.dp(a, 3), Ui.dp(a, 3), Ui.dp(a, 3));
-        String[] sortLabels = {"Battery", "Screen time"};
-        for (int i = 0; i < 2; i++) {
+        String[] sortLabels = {"Drain", "Rate", "Opens"};
+        for (int i = 0; i < sortLabels.length; i++) {
             final int idx = i;
-            TextView chip = Ui.tv(a, sortLabels[i], 11f, 700, p.muted);
+            TextView chip = Ui.tv(a, sortLabels[i], 10.5f, 700, p.muted);
             chip.setGravity(Gravity.CENTER);
-            chip.setPadding(Ui.dp(a, 10), Ui.dp(a, 6), Ui.dp(a, 10), Ui.dp(a, 6));
+            chip.setPadding(Ui.dp(a, 8), Ui.dp(a, 6), Ui.dp(a, 8), Ui.dp(a, 6));
             chip.setBackground(Ui.ripple(Ui.round(Color.TRANSPARENT, 100, a), Ui.alpha(p.accent, 60)));
             chip.setClickable(true);
             chip.setOnClickListener(v -> {
@@ -266,6 +268,16 @@ public class AppsScreen extends Screen {
             sortWrap.addView(chip);
             sortChips[i] = chip;
         }
+        sortDirection = Ui.tv(a, "↓", 13f, 800, p.muted);
+        sortDirection.setGravity(Gravity.CENTER);
+        sortDirection.setPadding(Ui.dp(a, 9), Ui.dp(a, 5), Ui.dp(a, 9), Ui.dp(a, 5));
+        sortDirection.setBackground(Ui.ripple(Ui.round(Color.TRANSPARENT, 100, a), Ui.alpha(p.accent, 60)));
+        sortDirection.setOnClickListener(v -> {
+            sortAscending = !sortAscending;
+            styleSortChips();
+            if (result != null) renderAppsList();
+        });
+        sortWrap.addView(sortDirection);
         appsHeader.addView(sortWrap);
         LinearLayout.LayoutParams ahlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ahlp.topMargin = Ui.dp(a, 20);
@@ -366,6 +378,10 @@ public class AppsScreen extends Screen {
             boolean on = i == sortMode;
             sortChips[i].setTextColor(on ? p.onAccent : p.muted);
             sortChips[i].setBackground(Ui.ripple(Ui.round(on ? p.accent : Color.TRANSPARENT, 100, a), Ui.alpha(p.accent, 60)));
+        }
+        if (sortDirection != null) {
+            sortDirection.setText(sortAscending ? "↑" : "↓");
+            sortDirection.setTextColor(p.muted);
         }
     }
 
@@ -526,15 +542,19 @@ public class AppsScreen extends Screen {
         appsContainer.removeAllViews();
         List<UsageMath.AppUse> list = new ArrayList<>(result.apps);
         final int mode = sortMode;
+        final boolean ascending = sortAscending;
         Collections.sort(list, (x, y) -> {
             int c;
             if (mode == 1) {
-                c = Long.compare(y.screenTimeMs, x.screenTimeMs);
-                if (c == 0) c = Long.compare(y.totalActiveMs(), x.totalActiveMs());
+                float xr = Float.isNaN(x.rateAvgPerHour) ? -1f : x.rateAvgPerHour;
+                float yr = Float.isNaN(y.rateAvgPerHour) ? -1f : y.rateAvgPerHour;
+                c = Float.compare(yr, xr);
+            } else if (mode == 2) {
+                c = Long.compare(y.launches, x.launches);
             } else {
                 c = Double.compare(y.usedPct, x.usedPct);
-                if (c == 0) c = Long.compare(y.totalActiveMs(), x.totalActiveMs());
             }
+            if (ascending) c = -c;
             if (c == 0) c = x.pkg.compareTo(y.pkg);
             return c;
         });
