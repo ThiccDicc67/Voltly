@@ -31,6 +31,7 @@ public class SettingsScreen extends Screen {
 
     private TextView[] themeChips, unitChips, cellChips;
     private ToggleSwitch swMonitor, swRecord, swDemo;
+    private AlertsScreen embeddedAlerts;
     private TextView capacityValue, capacitySub, cellNote;
 
     public SettingsScreen(MainActivity a) {
@@ -103,6 +104,20 @@ public class SettingsScreen extends Screen {
         styleSegment(unitChips, prefs.fahrenheit() ? 1 : 0);
         content.addView(appearance);
 
+        // ================= ALERTS =================
+        // Reuse the alert rules UI, but leave its background-monitor controls in the
+        // dedicated Monitoring section below to avoid duplicate switches.
+        embeddedAlerts = new AlertsScreen(a);
+        LinearLayout alertContent = embeddedAlerts.content;
+        View alertInfo = alertContent.getChildAt(alertContent.getChildCount() - 1);
+        alertContent.removeView(alertInfo);
+        for (int i = 0; i < 7 && alertContent.getChildCount() > 0; i++) {
+            View child = alertContent.getChildAt(0);
+            alertContent.removeViewAt(0);
+            content.addView(child);
+        }
+        content.addView(alertInfo);
+
         // ================= MONITORING =================
         sectionLabel("Monitoring", 22, 10);
         LinearLayout monitoring = newCard(0);
@@ -113,7 +128,7 @@ public class SettingsScreen extends Screen {
         });
         addDivider(monitoring, 16, 16);
         swRecord = addToggleRow(monitoring, R.drawable.ic_clock, p.accentText,
-                "Record battery history", "Keep 7 days of readings on this device for charts and health insights.", prefs.recordHistory(), 0, true);
+                "Record battery history", "Keep 30 days of readings on this device for charts and health insights.", prefs.recordHistory(), 0, true);
         swRecord.setOnCheckedChangeListener((v, on) -> {
             prefs.setRecordHistory(on);
             if (on) prefs.setLastLog(0L, -1, -1);
@@ -220,7 +235,7 @@ public class SettingsScreen extends Screen {
         addDivider(about, 16, 6);
         addActionRow(about, R.drawable.ic_lock, p.success, "Privacy",
                 "What Voltly reads, stores and never does.", p.text, false, () -> a.showInfoSheet("Privacy, by design",
-                "Voltly reads the battery information Android shares with apps: level, charging state, voltage, temperature, current, charge counter, health and cycle count when available.\n\nEverything else — your settings, alert rules and up to 7 days of battery history — is stored only in this app's private storage on this phone.\n\nApps (optional): if you turn on Usage access in system settings, Voltly reads Android's local usage events (which app was in the foreground, screen on/off times and foreground-service intervals) to estimate per-app drain from your own battery history. Those events are processed and kept only on this device, are not shared, and you can revoke access at any time.\n\nVoltly does not request the internet permission. There are no analytics, ads, accounts or crash reporters. Nothing is uploaded or sold. Uninstalling the app removes all of its data.\n\nBattery health scores, time estimates and per-app drain are careful approximations, not manufacturer diagnostics."));
+                "Voltly reads the battery information Android shares with apps: level, charging state, voltage, temperature, current, charge counter, health and cycle count when available.\n\nEverything else — your settings, alert rules and up to 30 days of battery history — is stored only in this app's private storage on this phone.\n\nApps (optional): if you turn on Usage access in system settings, Voltly reads Android's local usage events (which app was in the foreground, screen on/off times and foreground-service intervals) to estimate per-app drain from your own battery history. Those events are processed and kept only on this device, are not shared, and you can revoke access at any time.\n\nVoltly does not request the internet permission. There are no analytics, ads, accounts or crash reporters. Nothing is uploaded or sold. Uninstalling the app removes all of its data.\n\nBattery health scores, time estimates and per-app drain are careful approximations, not manufacturer diagnostics."));
         addDivider(about, 6, 6);
         addActionRow(about, R.drawable.ic_info, p.muted, "Open-source licenses",
                 "Typeface and component credits.", p.text, false, () -> a.showInfoSheet("Open-source licenses",
@@ -546,5 +561,10 @@ public class SettingsScreen extends Screen {
         if (unitChips != null) styleSegment(unitChips, prefs.fahrenheit() ? 1 : 0);
         if (cellChips != null) styleSegment(cellChips, cellsIndex(prefs.cellsOverride()));
         updateBatterySection();
+        if (embeddedAlerts != null) embeddedAlerts.refresh(s);
+    }
+
+    @Override public void onShow() {
+        if (embeddedAlerts != null) embeddedAlerts.onShow();
     }
 }
