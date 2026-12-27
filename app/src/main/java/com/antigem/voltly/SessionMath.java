@@ -85,7 +85,7 @@ public final class SessionMath {
                 } else if (s.level >= 0) {
                     chargeMaxLevel = Math.max(chargeMaxLevel, s.level);
                 }
-                if (chargeStartLevel >= 0 && chargeMaxLevel - chargeStartLevel >= 10) {
+                if (chargeStartLevel >= 0 && chargeMaxLevel - chargeStartLevel > 10) {
                     resetPending = true;
                 }
                 continue;
@@ -139,7 +139,7 @@ public final class SessionMath {
         return out;
     }
 
-    /** Start of the active tracking period. A charge gain of 10 percentage points resets it. */
+    /** Start of the active tracking period. A charge gain greater than 10 percentage points resets it. */
     public static long currentSessionStart(List<HistoryStore.Sample> raw, long now) {
         if (raw == null || raw.isEmpty()) return now;
         List<HistoryStore.Sample> samples = new ArrayList<>(raw);
@@ -155,7 +155,7 @@ public final class SessionMath {
                 } else if (s.level >= 0) {
                     chargeMaxLevel = Math.max(chargeMaxLevel, s.level);
                 }
-                if (chargeStartLevel >= 0 && chargeMaxLevel - chargeStartLevel >= 10) resetPending = true;
+                if (chargeStartLevel >= 0 && chargeMaxLevel - chargeStartLevel > 10) resetPending = true;
             } else {
                 if (start == 0L || resetPending) start = s.ts;
                 chargeStartLevel = -1;
