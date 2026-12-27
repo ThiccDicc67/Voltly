@@ -26,11 +26,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Local-only SQLite history: seven days of readings plus every previous unplugged
+ * Local-only SQLite history: thirty days of readings plus every previous battery
  * battery session with its per-app drain estimates. Never uploaded anywhere.
  */
 public final class HistoryStore {
-    public static final long RETENTION_MS = 7L * 24 * 60 * 60 * 1000;
+    public static final long RETENTION_MS = 30L * 24 * 60 * 60 * 1000;
     private static final int DB_VERSION = 2;
     private static volatile HistoryStore instance;
     private final Context app;
