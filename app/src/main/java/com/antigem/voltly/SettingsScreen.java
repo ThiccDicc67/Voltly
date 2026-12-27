@@ -18,6 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Locale;
 
 /** Appearance, units, monitoring, data controls and system shortcuts. */
@@ -342,22 +343,31 @@ public class SettingsScreen extends Screen {
 
     private void exportHistory() {
         final File out = ExportProvider.fileFor(a);
-        Ui.toast(a, "Preparing CSV…");
-        HistoryStore.get(a).exportCsvAsync(out, (ok, rows) -> {
-            if (!ok) { Ui.toast(a, "Couldn't create the export file"); return; }
-            if (rows == 0) { Ui.toast(a, "No readings to export yet — history builds as Voltly runs"); return; }
-            Uri uri = ExportProvider.uriFor(a);
-            Intent send = new Intent(Intent.ACTION_SEND);
+        final File sessionsOut = ExportProvider.fileFor(a, ExportProvider.SESSIONS_FILE_NAME);
+        Ui.toast(a, "Preparing CSV files…");
+        HistoryStore.get(a).exportCsvAsync(out, sessionsOut, (ok, rows, sessionRows) -> {
+            if (!ok) { Ui.toast(a, "Couldn't create the export files"); return; }
+            if (rows == 0 && sessionRows == 0) { Ui.toast(a, "No history to export yet"); return; }
+            Uri readingsUri = ExportProvider.uriFor(a);
+            Uri sessionsUri = ExportProvider.uriFor(a, ExportProvider.SESSIONS_FILE_NAME);
+            ArrayList<Uri> streams = new ArrayList<>();
+            if (rows > 0) streams.add(readingsUri);
+            if (sessionRows > 0) streams.add(sessionsUri);
+            Intent send = new Intent(Intent.ACTION_SEND_MULTIPLE);
             send.setType("text/csv");
-            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, streams);
             send.putExtra(Intent.EXTRA_SUBJECT, "Voltly battery history");
-            send.putExtra(Intent.EXTRA_TEXT, "Battery history exported from Voltly (" + rows + " readings).");
-            send.setClipData(ClipData.newUri(a.getContentResolver(), "Voltly battery history", uri));
+            send.putExtra(Intent.EXTRA_TEXT, "Exported " + rows + " readings and " + sessionRows + " session rows from Voltly.");
+            if (!streams.isEmpty()) {
+                ClipData clip = ClipData.newUri(a.getContentResolver(), "Voltly battery history", streams.get(0));
+                for (int i = 1; i < streams.size(); i++) clip.addItem(new ClipData.Item(streams.get(i)));
+                send.setClipData(clip);
+            }
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             try {
                 a.startActivity(Intent.createChooser(send, "Share battery history"));
             } catch (Exception e) {
-                Ui.toast(a, "No app available to share the CSV");
+                Ui.toast(a, "No app available to share the CSV files");
             }
         });
     }
