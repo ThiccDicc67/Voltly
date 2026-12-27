@@ -68,14 +68,36 @@ public final class SessionMath {
         float powerSum = 0f;
         int powerCount = 0;
         long lastUnpluggedTs = 0L;
+        int lastUnpluggedLevel = -1;
+        int chargeStartLevel = -1;
+        int chargeMaxLevel = -1;
+        boolean resetPending = false;
+
         for (HistoryStore.Sample s : samples) {
             if (!unplugged(s)) {
-                if (cur != null) {
-                    finish(out, cur, powerSum, powerCount);
-                    cur = null;
+                // A top-up does not create a new session. Only a gain of at least
+                // ten percentage points from the start of this charging period does.
+                if (chargeStartLevel < 0) {
+                    chargeStartLevel = s.level;
+                    chargeMaxLevel = s.level;
+                } else if (s.level >= 0) {
+                    chargeMaxLevel = Math.max(chargeMaxLevel, s.level);
+                }
+                if (chargeStartLevel >= 0 && chargeMaxLevel - chargeStartLevel >= 10) {
+                    resetPending = true;
                 }
                 continue;
             }
+
+            if (resetPending && cur != null) {
+                cur.endTs = lastUnpluggedTs;
+                cur.endLevel = lastUnpluggedLevel;
+                finish(out, cur, powerSum, powerCount);
+                cur = null;
+                powerSum = 0f;
+                powerCount = 0;
+            }
+
             if (cur == null) {
                 cur = new Record();
                 cur.startTs = s.ts;
@@ -87,18 +109,57 @@ public final class SessionMath {
             }
             cur.endTs = s.ts;
             cur.endLevel = s.level;
+            lastUnpluggedTs = s.ts;
+            lastUnpluggedLevel = s.level;
             if (s.powerW > 0f && s.powerW < 300f) {
                 powerSum += s.powerW;
                 powerCount++;
             }
-            lastUnpluggedTs = s.ts;
+            chargeStartLevel = -1;
+            chargeMaxLevel = -1;
+            resetPending = false;
         }
+
         if (cur != null) {
-            cur.ongoing = now - lastUnpluggedTs <= ONGOING_FRESH_MS;
+            // If the qualifying charge is still in progress, the old session is closed.
+            if (resetPending) {
+                cur.endTs = lastUnpluggedTs;
+                cur.endLevel = lastUnpluggedLevel;
+                cur.ongoing = false;
+            } else {
+                cur.ongoing = now - lastUnpluggedTs <= ONGOING_FRESH_MS;
+            }
             finish(out, cur, powerSum, powerCount);
         }
         Collections.sort(out, (x, y) -> Long.compare(y.startTs, x.startTs));
         return out;
+    }
+
+    /** Start of the active tracking period. A charge gain of 10 percentage points resets it. */
+    public static long currentSessionStart(List<HistoryStore.Sample> raw, long now) {
+        if (raw == null || raw.isEmpty()) return now;
+        List<HistoryStore.Sample> samples = new ArrayList<>(raw);
+        Collections.sort(samples, (x, y) -> Long.compare(x.ts, y.ts));
+        long start = 0L;
+        int chargeStartLevel = -1, chargeMaxLevel = -1;
+        boolean resetPending = false;
+        for (HistoryStore.Sample s : samples) {
+            if (!unplugged(s)) {
+                if (chargeStartLevel < 0) {
+                    chargeStartLevel = s.level;
+                    chargeMaxLevel = s.level;
+                } else if (s.level >= 0) {
+                    chargeMaxLevel = Math.max(chargeMaxLevel, s.level);
+                }
+                if (chargeStartLevel >= 0 && chargeMaxLevel - chargeStartLevel >= 10) resetPending = true;
+            } else {
+                if (start == 0L || resetPending) start = s.ts;
+                chargeStartLevel = -1;
+                chargeMaxLevel = -1;
+                resetPending = false;
+            }
+        }
+        return resetPending || start == 0L ? now : start;
     }
 
     private static void finish(List<Record> out, Record r, float powerSum, int powerCount) {
