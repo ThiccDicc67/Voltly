@@ -239,7 +239,7 @@ public class TrendsScreen extends Screen {
         sessLp.topMargin = Ui.dp(a, 14);
         dataWrap.addView(sessCard, sessLp);
 
-        TextView foot = Ui.tv(a, "History is stored only on this device and kept for 7 days.", 11.5f, 500, p.faint);
+        TextView foot = Ui.tv(a, "History is stored only on this device and kept for 30 days.", 11.5f, 500, p.faint);
         foot.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         flp.topMargin = Ui.dp(a, 16);
